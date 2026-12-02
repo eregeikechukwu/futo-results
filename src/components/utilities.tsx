@@ -72,14 +72,18 @@ export function InfoCard({
       <div>
         <h3 className="font-semibold text-14 mb-3">{heading}</h3>
         <div className="flex flex-col gap-4">
-          {children
-            ?.toString()
-            .split("\n")
-            .map((line, i) => (
-              <p key={i} className="flex gap-4 items-start">
-                <span>&bull;</span> {line}
-              </p>
-            ))}
+          {children?.toString().includes("\n") ? (
+            children
+              ?.toString()
+              .split("\n")
+              .map((line, i) => (
+                <p key={i} className="flex gap-6 items-start">
+                  <span>&bull;</span> {line}
+                </p>
+              ))
+          ) : (
+            <p>{children}</p>
+          )}
         </div>
       </div>
     </div>

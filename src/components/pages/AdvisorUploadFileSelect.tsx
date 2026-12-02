@@ -279,19 +279,9 @@ export function useAdvisorUploadFileSelect(
                     heading="OCR Tips for Best Results"
                     variant="medium"
                   >
-                    <ul className="list-disc pl-20">
-                      <li className="mb-8">
-                        Use clear, high-resolution cameras
-                      </li>
-                      <li className="mb-8">
-                        Ensure text is clearly visible and not blurry
-                      </li>
-                      <li className="mb-8">Avoid shadows or poor lighting</li>
-                      <li className="mb-8">
-                        Focus your camera on just the table, and capture long
-                        sheets in batches for improved OCR precision.
-                      </li>
-                    </ul>
+                    {
+                      "Use clear, high-resolution cameras\nEnsure text is clearly visible and not blurry\nAvoid shadows or poor lighting\nFocus your camera on just the table (reg Number and grades), and capture long sheets in batches for improved OCR precision."
+                    }
                   </InfoCard>
                 )}
               </div>
