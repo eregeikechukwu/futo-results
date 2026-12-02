@@ -69,13 +69,9 @@ export default function UploadResult() {
 
       {courseOfferings?.length !== 0 && !course && (
         <InfoCard type="info" heading={"Guide"}>
-          <p>
-            1. Select a course to upload results for
-            <br />
-            2. If you dont have the excel file format, download the template
-            <br />
-            3. Upload the Excel or OCR file and wait for the upload to complete
-          </p>
+          {
+            " Select a course to upload results for \nIf you dont have the excel file format, download the template\nUpload the Excel or OCR file and wait for the upload tocomplete"
+          }
         </InfoCard>
       )}
 
