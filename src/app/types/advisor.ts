@@ -8,6 +8,8 @@ export interface AdvisorStudent {
   regNumber: string;
   status: "verified" | "pending" | "flagged";
   joinDate: string;
+  department?: string;
+  admissionYear?: number;
 }
 export interface AdvisorStudentUpload {
   name: string;

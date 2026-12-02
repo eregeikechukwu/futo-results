@@ -72,6 +72,8 @@ export async function fetchAdvisorStudents(
         regNumber: student.reg_number,
         status: student.status,
         joinDate: student.join_date,
+        admissionYear: student.admission_year,
+        department: undefined,
       };
     } else {
       return {
@@ -81,6 +83,8 @@ export async function fetchAdvisorStudents(
         regNumber: student.reg_number,
         status: "pending",
         joinDate: "Unregistered student",
+        admissionYear: student.admission_year,
+        department: undefined,
       };
     }
   });

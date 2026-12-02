@@ -134,11 +134,20 @@ export const formatDate = (dateString: string) => {
   });
 };
 
+export const lowConfidenceLevel = 0.87;
+
 // Timeout until request is acalled as took too long
 export const requestTimeoutTime = 50000;
 
 export const editCourseFields = [
-    
+     {
+    name: "confidence",
+    placeholder: "",
+    type: "number",
+    maxLength: 100,
+    className: "w-50",
+    readonly: true,
+  },
   {
     name: "name",
     placeholder: "eg: John Doe (optional)",

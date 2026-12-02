@@ -24,7 +24,7 @@ interface WordToken {
   bottom: number;
   width: number;
   height: number;
-  confidence: number;
+  confidence: number | null;
 }
 
 interface Column {
@@ -47,6 +47,8 @@ interface ParsedRow {
   remark: string | null;
   _calculated?: string[];
   [key: string]: unknown;
+  confidence: number | null;
+  fieldConfidence: Record<string, number | null> 
 }
 
 interface ParseResult {
@@ -95,7 +97,7 @@ function extractSpatialWords(result: any): WordToken[] {
             bottom,
             width: right - left,
             height: bottom - top,
-            confidence: word.confidence ?? 0,
+            confidence: typeof word.confidence === "number" ? word.confidence : null,
           });
         }
       }
@@ -178,6 +180,21 @@ const MULTI_WORD_HEADERS: string[] = [
   "ca1",
   "ca 1",
 ];
+
+// Utility: calculate lowest confidence score from the row
+function getLowestConfidence(words: WordToken[]): number | null {
+  if (words.length === 0) return null;
+
+  // Don't report a potentially misleading score if any word
+  // has no confidence value.
+  if (words.some((word) => word.confidence === null)) {
+    return null;
+  }
+
+  return Math.min(
+    ...words.map((word) => word.confidence as number),
+  );
+}
 
 function mergeAdjacentHeaderTokens(headerRow: WordToken[]): WordToken[] {
   const merged: WordToken[] = [];
@@ -331,13 +348,15 @@ function findHeaderRow(rows: WordToken[][]): number {
 // ---------------------------------------------------------------------------
 // Step 5 — Match data-row tokens to columns by spatial X position
 // ---------------------------------------------------------------------------
-
 function matchWordsToColumns(
   rowWords: WordToken[],
   columns: Column[],
-): Record<string, string | null> {
-  const rowData: Record<string, string | null> = {};
-  for (const col of columns) rowData[col.header] = null;
+): Record<string, WordToken[]> {
+  const rowData: Record<string, WordToken[]> = {};
+
+  for (const col of columns) {
+    rowData[col.header] = [];
+  }
 
   for (const word of rowWords) {
     let bestCol: Column | null = null;
@@ -348,7 +367,9 @@ function matchWordsToColumns(
         bestCol = col;
         break;
       }
+
       const dist = Math.abs(word.x - col.centerX);
+
       if (dist < bestDist) {
         bestDist = dist;
         bestCol = col;
@@ -356,9 +377,7 @@ function matchWordsToColumns(
     }
 
     if (bestCol) {
-      rowData[bestCol.header] = rowData[bestCol.header]
-        ? rowData[bestCol.header] + " " + word.text
-        : word.text;
+      rowData[bestCol.header].push(word);
     }
   }
 
@@ -508,40 +527,76 @@ export async function parseSpatialTable(
 
   const dataRows: ParsedRow[] = [];
 
-  for (let i = headerRowIndex + 1; i < rows.length; i++) {
-    const rawRow = matchWordsToColumns(rows[i], columns);
-    const cleanedRow: ParsedRow = {
-      name: null,
-      regNo: null,
-      program: null,
-      test: null,
-      lab: null,
-      exam: null,
-      total: null,
-      grade: null,
-      remark: null,
-    };
+for (let i = headerRowIndex + 1; i < rows.length; i++) {
+  const rawRow = matchWordsToColumns(rows[i], columns);
 
-    for (const [header, value] of Object.entries(rawRow)) {
-      const field = normalizeFieldName(header);
-      const cleanedValue = cleanFieldValue(field, value) as any;
+  const cleanedRow: ParsedRow = {
+    name: null,
+    regNo: null,
+    program: null,
+    test: null,
+    lab: null,
+    exam: null,
+    total: null,
+    grade: null,
+    remark: null,
+    confidence: null,
+    fieldConfidence: {},
+  };
 
-      // Only overwrite an existing value with null if we have nothing better.
-      if (!(field in cleanedRow) || cleanedValue !== null) {
-        (cleanedRow as any)[field] = cleanedValue;
+  const fieldConfidence: Record<string, number | null> = {};
+
+  for (const [header, tokens] of Object.entries(rawRow)) {
+    const field = normalizeFieldName(header);
+
+    // Reconstruct the original text from the matched tokens.
+    const value = tokens.length
+      ? tokens.map((word) => word.text).join(" ")
+      : null;
+
+    const cleanedValue = cleanFieldValue(field, value);
+
+    // Calculate the lowest confidence for this particular field.
+    if (tokens.length > 0) {
+      const confidence = getLowestConfidence(tokens);
+
+      // Handle multiple columns mapping to the same normalized field.
+      if (Object.prototype.hasOwnProperty.call(fieldConfidence, field)) {
+        const existing = fieldConfidence[field];
+
+        fieldConfidence[field] =
+          existing === null || confidence === null
+            ? null
+            : Math.min(existing, confidence);
+      } else {
+        fieldConfidence[field] = confidence;
       }
     }
 
-    const enriched = calculateMissingFields(cleanedRow);
-
-    if (isValidRow(enriched)) {
-      dataRows.push(enriched);
-    } else {
-      console.log(
-        `[parser] Row ${i - headerRowIndex} skipped — insufficient data`,
-      );
+    // Only overwrite an existing value with null if we have nothing better.
+    if (!(field in cleanedRow) || cleanedValue !== null) {
+      (cleanedRow as any)[field] = cleanedValue;
     }
   }
+
+  const enriched = calculateMissingFields({
+    ...cleanedRow,
+
+    // Lowest confidence among all OCR words in this row.
+    confidence: getLowestConfidence(rows[i]),
+
+    // Individual confidence scores for each extracted field.
+    fieldConfidence,
+  });
+
+  if (isValidRow(enriched)) {
+    dataRows.push(enriched);
+  } else {
+    console.log(
+      `[parser] Row ${i - headerRowIndex} skipped — insufficient data`,
+    );
+  }
+}
 
   console.log(`[parser] Done — ${dataRows.length} valid rows`);
 

@@ -60,6 +60,7 @@ export default function AdvisorLoginForm({
           ? error.message
           : "Login failed. Please try again later";
       toast.error(errorMessage);
+      console.log(errorMessage, " From login age");
       setIsloading(false);
     } finally {
       setIsloading(false);

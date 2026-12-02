@@ -61,6 +61,14 @@
   }
 }
 
+.mobileVerify {
+  display: none;
+  color: var(--color-primary);
+  font-size: toRem(12);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 // ─── HERO ───────────────────────────────────────────────────────────────────
 
 .heroSection {
@@ -758,6 +766,11 @@
 
   .navLinks {
     display: none;
+  }
+
+  .mobileVerify {
+    display: inline-flex;
+    margin-left: auto;
   }
 
   .navCta {

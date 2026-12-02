@@ -19,6 +19,7 @@ interface ConfirmModalProps {
   onCancel: () => void;
   setConfirmAction?: Dispatch<React.SetStateAction<boolean>>;
   actionConfirmValue?: string;
+  exactMessage?: boolean;
   value?: "result" | "course" | "student" | null;
 }
 
@@ -73,6 +74,7 @@ function ConfirmModal({
   onCancel,
   setConfirmAction,
   actionConfirmValue,
+  exactMessage = false,
   value = null,
 }: ConfirmModalProps) {
   const [actionConfirmInput, setActionConfirmInput] = useState("");
@@ -177,9 +179,15 @@ function ConfirmModal({
     text-gray-500
   "
         >
-          Are you sure you want to{" "}
-          <strong className="font-medium text-gray-700">{message}</strong>?
-          {!canBeUndone && " This action cannot be undone."}
+          {exactMessage ? (
+            message
+          ) : (
+            <>
+              Are you sure you want to{" "}
+              <strong className="font-medium text-gray-700">{message}</strong>?
+              {!canBeUndone && " This action cannot be undone."}
+            </>
+          )}
         </p>
 
         {/* Divider */}

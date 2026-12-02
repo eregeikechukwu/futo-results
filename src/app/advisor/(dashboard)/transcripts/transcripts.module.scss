@@ -1,0 +1,290 @@
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.studentPanel {
+  border-right: 1px solid var(--color-border-light);
+  padding: 20px 16px;
+}
+
+.searchLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-text-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.searchWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1.5px solid var(--color-border-light);
+  border-radius: 10px;
+  color: var(--color-text-passive);
+}
+
+.searchWrap:focus-within {
+  border: 2px solid var(--color-primary);
+}
+
+.searchInput {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text-dark);
+}
+
+.studentList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  max-height: 430px;
+  overflow-y: auto;
+}
+
+.studentRow {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text-dark);
+}
+
+.studentRow:hover {
+  background: var(--color-background-mild);
+}
+
+.studentRow strong,
+.studentRow span {
+  display: block;
+}
+
+.studentRow strong {
+  font-size: 14px;
+}
+
+.studentRow span {
+  margin-top: 3px;
+  color: var(--color-text-passive);
+  font-size: 12px;
+}
+
+.selected {
+  border-color: var(--color-primary);
+  background: var(--color-blue-background-light);
+}
+
+.detailPanel {
+  min-width: 0;
+  padding: 24px;
+}
+
+.detailEmpty {
+  display: grid;
+  min-height: 460px;
+  place-items: center;
+  color: var(--color-text-passive);
+}
+
+.detailHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.detailHeader h2 {
+  font-size: 20px;
+  color: var(--color-text-dark);
+}
+
+.detailHeader p {
+  margin-top: 4px;
+  color: var(--color-text-passive);
+  font-size: 13px;
+}
+
+.detailHeader .meta {
+  margin-top: 8px;
+}
+
+.historyTitle {
+  margin: 20px 0 12px;
+  font-size: 15px;
+  color: var(--color-text-dark);
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.historyRow time {
+  color: var(--color-text-passive);
+  font-size: 12px;
+}
+
+.codeLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.codeLine code {
+  font-family: var(--font-mono);
+  color: var(--color-text-dark);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.codeLine button,
+.historyActions button,
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-primary);
+}
+
+.status {
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.valid {
+  color: var(--color-text-green-dark);
+  background: var(--color-green-background);
+}
+
+.revoked {
+  color: var(--color-text-red);
+  background: var(--color-red-background);
+}
+
+.historyActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.historyActions button {
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--color-text-dark);
+  font-size: 12px;
+}
+
+.historyActions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.backButton {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.emptyState,
+.historySkeleton,
+.skeletonList {
+  color: var(--color-text-passive);
+  font-size: 13px;
+}
+
+.historySkeleton,
+.skeletonRow {
+  min-height: 68px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .layout {
+    display: block;
+    min-height: 420px;
+  }
+
+  .studentPanel {
+    border-right: 0;
+  }
+
+  .detailPanel {
+    display: none;
+  }
+
+  .hasSelection .studentPanel {
+    display: none;
+  }
+
+  .hasSelection .detailPanel {
+    display: block;
+  }
+
+  .backButton {
+    display: inline-flex;
+  }
+
+  .detailHeader {
+    flex-direction: column;
+  }
+
+  .historyRow {
+    grid-template-columns: 1fr;
+  }
+
+  .historyActions {
+    justify-content: flex-start;
+  }
+}

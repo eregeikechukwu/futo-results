@@ -3,7 +3,6 @@
 import { useWarnBeforeUnload } from "@/app/hooks/useWarnBeforeUnload";
 import { SelectedOffering } from "@/app/types/advisor";
 import { ParsedResult } from "@/app/types/resultsUpload";
-import { ResultEditTable } from "@/components/tables/resultEditTable";
 import { useAdvisorUploadFileSelect } from "@/components/pages/AdvisorUploadFileSelect";
 import { DashboardContainer } from "@/components/secondary/common";
 import { Header } from "@/components/secondary/header";
@@ -14,6 +13,7 @@ import { useAdvisorOfferings } from "@/lib/hooks/useAdvisorCourses";
 import { useEffect, useState, useCallback } from "react";
 import { InfoCard } from "@/components/utilities";
 import { handleDownloadTemplate } from "@/helpers/resultEdit";
+import { ResultEditTable } from "@/components/tables/resultEditTable";
 
 export default function UploadResult() {
   const [parsedJson, setParsedJson] = useState<ParsedResult[]>([]);

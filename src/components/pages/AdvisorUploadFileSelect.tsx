@@ -5,7 +5,6 @@ import { excelUploadFormats } from "@/utils/systemUtils";
 import { BrainCircuit, FileSpreadsheet } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InfoCard } from "../utilities";
-import { uploadImageForOCR } from "../../lib/api";
 import { Modal } from "../modals/overlay";
 import { ProgressBar } from "../secondary/ocrProgress";
 import { Progress } from "@/app/types/advisor";
@@ -111,10 +110,16 @@ export function useAdvisorUploadFileSelect(
           return;
         }
 
+        // console.log(rows, "---confidence score should be incluided")
         setTimeout(() => {
           //Make sure not to change ths order
           setModalState(false);
-          setParsedJson((rows as ParsedResult[]) || []);
+          setParsedJson(
+            (rows.map((row) => ({
+              ...row,
+              id: crypto.randomUUID(),
+            })) as ParsedResult[]) || [],
+          );
         }, 800);
       }
     } catch (error) {
@@ -191,7 +196,7 @@ export function useAdvisorUploadFileSelect(
                   className={`${buttonCommonClasses} ${
                     mode === m.name.toLowerCase()
                       ? "bg-white shadow-sm text-(--color-primary)"
-                      : "text-(--color-text-link) hover:text-(--color-gray-800)"
+                      : "text-(--color-text-link) hover:text-gray-800"
                   }`}
                   onClick={() =>
                     setMode(m.name.toLowerCase() as "excel" | "ocr")

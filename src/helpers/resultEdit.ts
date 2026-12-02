@@ -39,8 +39,8 @@ export const resultStats = (parsedJson: ParsedResult[]) => {
   });
 
   return {
-    avgScore: (totalScore / parsedJson.length).toFixed(2),
-    passRate: ((passCount / parsedJson.length) * 100).toFixed(1),
+    avgScore: Number((totalScore / parsedJson.length).toFixed(2)),
+    passRate: Number(((passCount / parsedJson.length) * 100).toFixed(1)),
     gradeDistribution,
     totalStudents: parsedJson.length,
     passCount,
@@ -102,6 +102,7 @@ export const handleImportFromExcel = (
           v === null || v === undefined ? null : String(v);
 
         const importedData: ParsedResult[] = data.map((row) => ({
+          id: crypto.randomUUID(),
           name: asString(row["Name"]),
           regNo: asString(row["RegNo"]),
           test: String(row["Test"] ?? 0),
@@ -110,6 +111,7 @@ export const handleImportFromExcel = (
           total: String(row["Total"] ?? 0),
           grade: asString(row["Grade"]),
           remark: asString(row["Remark"]),
+          confidence: 100,
         }));
 
         setParsedJson(importedData);

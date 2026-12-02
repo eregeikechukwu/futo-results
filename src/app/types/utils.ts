@@ -7,3 +7,6 @@ export interface NormalizedStudentsData {
   admission_year: number;
   department_id: string;
 }
+
+
+export type SetBooleanState = React.Dispatch<React.SetStateAction<boolean>>

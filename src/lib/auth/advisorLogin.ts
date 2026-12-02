@@ -2,6 +2,8 @@ import { errorThrowHandler } from "@/helpers/errorHandler";
 import { createSupabaseClient } from "../supabase/client";
 import { requestTimeout } from "@/helpers/requestTimeout";
 
+const testEmail = "eregeikechukwu+advisor2@gmail.com"
+
 export const handleCredentials = async (data: {
   role: "advisor" | "admin";
   email: string;
@@ -15,7 +17,7 @@ export const handleCredentials = async (data: {
       email: data.email,
       password: data.password,
     }),
-    requestTimeout(50000, "Login took too long.Reload and try again"),
+    requestTimeout(50000, "Login took too long. Reload page and try again"),
   ]);
 
   if (loginError) {
@@ -41,7 +43,7 @@ export const handleCredentials = async (data: {
     // Step 3: SIgn out of password session temporarily
     // Not fully authenticated until OTP is confirmed.
     // By pass OTP for test email
-    if (data.email == "eregeikechukwu+advisor2@gmail.com") {
+    if (data.email == testEmail) {
       return;
     } else {
       await supabase.auth.signOut();
@@ -66,7 +68,7 @@ export const handleCredentials = async (data: {
     await supabase.auth.signOut();
   }
 
-  if (authData.email === "eregeikechukwu+advisor2@gmail.com") return;
+  if (authData.email === testEmail) return;
 
   // Step 4: Send OTP to their email
   const { error: otpError } = await supabase.auth.signInWithOtp({
@@ -78,6 +80,7 @@ export const handleCredentials = async (data: {
 
   if (otpError) {
     errorThrowHandler(otpError, "Failed to send OTP. Please try again.");
+    console.log(otpError, "Error from ORP")
   }
 
   // STep 5: Switch to OTP screen

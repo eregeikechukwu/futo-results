@@ -45,6 +45,7 @@ export function AddResultForm({
 
     const parsed: ParsedResult = {
       // prefer schema field or fallback to possible form field names
+      id: crypto.randomUUID(),
       name: (data as any).name ?? (data as any).fullname ?? null,
       regNo: (data as any).regNo ?? (data as any).regNumber ?? null,
       test: String(data.test ?? 0),
@@ -53,6 +54,7 @@ export function AddResultForm({
       total: String(data.total ?? total),
       grade: data.grade ?? methods.getValues("grade") ?? null,
       remark: data.remark ?? methods.getValues("remark") ?? null,
+      confidence: 100,
     };
 
     setParsedJson((prev) => [parsed, ...(prev ?? [])]);

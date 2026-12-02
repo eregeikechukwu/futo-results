@@ -92,6 +92,7 @@ export interface AddedResult {
   remark?: string | null;
 }
 export type ParsedResult = {
+  id: string;
   name: string | null;
   regNo: string | number | null;
   test: string | null;
@@ -100,11 +101,19 @@ export type ParsedResult = {
   total: string | null;
   grade: string | null;
   remark: string | null;
+  confidence: number | null;
 };
 
 export interface UploadResult {
-    reg_number: string;
-    test_score?: number;
-    exam_score?: number;
-    lab_score?: number;
-  }
+  reg_number: string;
+  test_score?: number;
+  exam_score?: number;
+  lab_score?: number;
+}
+
+export type ConfidenceSelectOption = "all" | "low";
+
+export type ConfidenceSelectType = {
+  label: string;
+  value: ConfidenceSelectOption;
+}[];

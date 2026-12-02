@@ -6,6 +6,7 @@ import { useState } from "react";
 import { TextAdd } from "@/components/textAdd";
 import styles from "./home.module.scss";
 import { useDesktopOnly } from "./hooks/useDesktopOnly";
+import { TRANSCRIPT_ROUTES } from "@/lib/constants/transcripts";
 
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -59,7 +60,15 @@ export default function Home() {
                 {item.title}
               </a>
             ))}
+            <Link href={TRANSCRIPT_ROUTES.verify} className={styles.navLink}>
+              Verify Transcript
+            </Link>
           </div>
+          {isSmallScreen && (
+            <Link href={TRANSCRIPT_ROUTES.verify} className={styles.mobileVerify}>
+              Verify
+            </Link>
+          )}
           <button className={styles.navCta} onClick={() => setModalOpen(true)}>
             About the project
           </button>
@@ -266,6 +275,9 @@ export default function Home() {
                 {item.title}
               </a>
             ))}
+            <Link href={TRANSCRIPT_ROUTES.verify} className={styles.footerLink}>
+              Verify Transcript
+            </Link>
           </div>
         </div>
         <div className={styles.footerCopy}>
