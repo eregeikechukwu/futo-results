@@ -7,21 +7,29 @@ Built to replace the manual process of distributing results, with OCR-assisted e
 ## Features
 
 **For students**
+
 - Sign up with a pre-registration check, so only enrolled students can create accounts
 - Email confirmation before first login
 - View personal results by semester and session
 - Account recovery via email
+- Public page for transcript validity verification
 
 **For advisors**
+
 - Two-step login: email and password, then a one-time code
 - Manage students assigned by department and admission year
 - Upload photos of result sheets and review OCR output in an editable table before publishing
 - Student level is calculated automatically from admission year
+- Generate students results summary/transcript instantly
+- Public page for transcript validity verification
 
 **For administrators**
+
 - Advisor accounts are created through Supabase invites
 
 ## Tech Stack
+
+-
 
 - **Frontend:** Next.js (App Router), TypeScript, SCSS
 - **Backend and database:** Supabase (PostgreSQL, Auth, Storage, Edge Functions)
@@ -38,6 +46,7 @@ Built to replace the manual process of distributing results, with OCR-assisted e
 6. The advisor reviews and corrects the data, then saves it.
 
 Key parsing considerations:
+
 - Header rows are identified separately from data rows, so headers aren't mistaken for data.
 - Registration numbers are handled as all-numeric strings, preserving leading digits.
 - Rows are grouped by vertical position, with tolerance for scan skew.
@@ -93,6 +102,7 @@ NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 GOOGLE_CLOUD_VISION_API_KEY=your-vision-api-key
+NEXT_PUBLIC_URL=https://futostudentsresults.com.ng
 ```
 
 Never commit this file. The service role key must stay server-side only.
@@ -121,7 +131,7 @@ The app is designed for deployment on Vercel with a Supabase backend. Set the sa
 
 - Automated result notifications via SMS and WhatsApp
 - Faculty-level bulk upload workflow
-- Academic performance tracking across semesters (CGPA)
+
 - Mobile-friendly advisor tools
 
 ## Contributing
@@ -135,3 +145,5 @@ Contributions are welcome. Open an issue first to discuss significant changes, t
 ## Author
 
 **Nelson Erege** — Undergraduate, Department of Mechatronics Engineering, FUTO
+
+<!-- portfolio -->
