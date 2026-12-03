@@ -1,5 +1,5 @@
-@use "./sass/functions/toRem.scss" as *;
-@use "./sass/abstracts/mixins.scss" as *;
+@use "../functions/toRem.scss" as *;
+@use "../abstracts/mixins.scss" as *;
 
 .modeSwitcher {
   width: 100%;

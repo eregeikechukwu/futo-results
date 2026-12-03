@@ -4,8 +4,8 @@ import StudentLoginForm from "@/components/forms/studentLoginForm";
 import StudentSignupForm from "@/components/forms/studentSignUpForm";
 import { AuthCard, AuthHeading } from "@/components/utilities";
 import AuthLayout from "@/layouts/authLayout/AuthLayout";
-import { useEffect, useState } from "react";
-import styles from "@/app/styles/authPages.module.scss";
+import { useState } from "react";
+import styles from "@/app/styles/sass/custom/authPages.module.scss";
 
 export default function StudentAuthPage() {
   const [mode, setModeState] = useState("sign-up");

@@ -5,7 +5,7 @@ import AdvisorLoginForm from "@/components/forms/advisorForm";
 import { AuthCard, AuthHeading, InfoCard } from "@/components/utilities";
 import toast from "react-hot-toast";
 import { ShieldCheck } from "lucide-react";
-import styles from "@/app/styles/authPages.module.scss";
+import styles from "@/app/styles/sass/custom/authPages.module.scss";
 
 import { useState } from "react";
 import { LoginFormData } from "@/app/types/auth";

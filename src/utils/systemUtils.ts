@@ -154,7 +154,7 @@ export const editCourseFields = [
     type: "text",
     maxLength: 100,
     className: "w-200",
-    readonly: false,
+    readonly: true,
   },
   {
     name: "regNo",

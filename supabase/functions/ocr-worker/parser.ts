@@ -48,7 +48,7 @@ interface ParsedRow {
   _calculated?: string[];
   [key: string]: unknown;
   confidence: number | null;
-  fieldConfidence: Record<string, number | null> 
+  fieldConfidence: Record<string, number | null>;
 }
 
 interface ParseResult {
@@ -65,6 +65,8 @@ interface ParseResult {
     processingMethod: string;
   };
 }
+
+const CONFIDENCE_FIELDS = ["regNo", "lab", "test", "exam"] as const;
 
 // ---------------------------------------------------------------------------
 // Step 1 — Extract word tokens with bounding-box positions
@@ -97,7 +99,8 @@ function extractSpatialWords(result: any): WordToken[] {
             bottom,
             width: right - left,
             height: bottom - top,
-            confidence: typeof word.confidence === "number" ? word.confidence : null,
+            confidence:
+              typeof word.confidence === "number" ? word.confidence : null,
           });
         }
       }
@@ -181,19 +184,31 @@ const MULTI_WORD_HEADERS: string[] = [
   "ca 1",
 ];
 
-// Utility: calculate lowest confidence score from the row
-function getLowestConfidence(words: WordToken[]): number | null {
+// Calculates confidence for an individual field.
+function getLowestWordConfidence(words: WordToken[]): number | null {
   if (words.length === 0) return null;
 
-  // Don't report a potentially misleading score if any word
-  // has no confidence value.
   if (words.some((word) => word.confidence === null)) {
     return null;
   }
 
-  return Math.min(
-    ...words.map((word) => word.confidence as number),
+  return Math.min(...words.map((word) => word.confidence ?? 0));
+}
+
+// Utility: calculate lowest confidence score from the row
+function getLowestRowConfidence(
+  fieldConfidence: Record<string, number | null>,
+): number | null {
+  const scores = CONFIDENCE_FIELDS.map(
+    (field) => fieldConfidence[field],
+  ).filter(
+    (score): score is number =>
+      typeof score === "number" && Number.isFinite(score),
   );
+
+  if (scores.length === 0) return null;
+
+  return Math.min(...scores);
 }
 
 function mergeAdjacentHeaderTokens(headerRow: WordToken[]): WordToken[] {
@@ -527,76 +542,82 @@ export async function parseSpatialTable(
 
   const dataRows: ParsedRow[] = [];
 
-for (let i = headerRowIndex + 1; i < rows.length; i++) {
-  const rawRow = matchWordsToColumns(rows[i], columns);
+  for (let i = headerRowIndex + 1; i < rows.length; i++) {
+    const rawRow = matchWordsToColumns(rows[i], columns);
 
-  const cleanedRow: ParsedRow = {
-    name: null,
-    regNo: null,
-    program: null,
-    test: null,
-    lab: null,
-    exam: null,
-    total: null,
-    grade: null,
-    remark: null,
-    confidence: null,
-    fieldConfidence: {},
-  };
+    const cleanedRow: ParsedRow = {
+      name: null,
+      regNo: null,
+      program: null,
+      test: null,
+      lab: null,
+      exam: null,
+      total: null,
+      grade: null,
+      remark: null,
+      confidence: null,
+      fieldConfidence: {},
+    };
 
-  const fieldConfidence: Record<string, number | null> = {};
+    const fieldConfidence: Record<string, number | null> = {};
 
-  for (const [header, tokens] of Object.entries(rawRow)) {
-    const field = normalizeFieldName(header);
+    for (const [header, tokens] of Object.entries(rawRow)) {
+      const field = normalizeFieldName(header);
 
-    // Reconstruct the original text from the matched tokens.
-    const value = tokens.length
-      ? tokens.map((word) => word.text).join(" ")
-      : null;
+      // Reconstruct the original text from the matched tokens.
+      const value = tokens.length
+        ? tokens.map((word) => word.text).join(" ")
+        : null;
 
-    const cleanedValue = cleanFieldValue(field, value);
+      const cleanedValue = cleanFieldValue(field, value);
 
-    // Calculate the lowest confidence for this particular field.
-    if (tokens.length > 0) {
-      const confidence = getLowestConfidence(tokens);
+      // Calculate the lowest confidence for this particular field.
+      if (tokens.length > 0) {
+        const confidence = getLowestWordConfidence(tokens);
 
-      // Handle multiple columns mapping to the same normalized field.
-      if (Object.prototype.hasOwnProperty.call(fieldConfidence, field)) {
-        const existing = fieldConfidence[field];
+        // Handle multiple columns mapping to the same normalized field.
+        if (Object.prototype.hasOwnProperty.call(fieldConfidence, field)) {
+          const existing = fieldConfidence[field];
 
-        fieldConfidence[field] =
-          existing === null || confidence === null
-            ? null
-            : Math.min(existing, confidence);
-      } else {
-        fieldConfidence[field] = confidence;
+          fieldConfidence[field] =
+            existing === null || confidence === null
+              ? null
+              : Math.min(existing, confidence);
+        } else {
+          fieldConfidence[field] = confidence;
+        }
+      }
+
+      // Only overwrite an existing value with null if we have nothing better.
+      if (!(field in cleanedRow) || cleanedValue !== null) {
+        (cleanedRow as any)[field] = cleanedValue;
       }
     }
 
-    // Only overwrite an existing value with null if we have nothing better.
-    if (!(field in cleanedRow) || cleanedValue !== null) {
-      (cleanedRow as any)[field] = cleanedValue;
+    const relevantFieldConfidence = Object.fromEntries(
+      Object.entries(fieldConfidence).filter(([field]) =>
+        CONFIDENCE_FIELDS.includes(field as (typeof CONFIDENCE_FIELDS)[number]),
+      ),
+    );
+
+    const enriched = calculateMissingFields({
+      ...cleanedRow,
+
+      // Lowest confidence among lab, test and exam.
+      confidence: getLowestRowConfidence(relevantFieldConfidence),
+
+      // Confidence scores for only the relevant fields.
+      fieldConfidence: relevantFieldConfidence,
+    });
+
+    if (isValidRow(enriched)) {
+      dataRows.push(enriched);
+    } else {
+      console.log(
+        `[parser] Row ${i - headerRowIndex} skipped — insufficient data`,
+      );
     }
   }
-
-  const enriched = calculateMissingFields({
-    ...cleanedRow,
-
-    // Lowest confidence among all OCR words in this row.
-    confidence: getLowestConfidence(rows[i]),
-
-    // Individual confidence scores for each extracted field.
-    fieldConfidence,
-  });
-
-  if (isValidRow(enriched)) {
-    dataRows.push(enriched);
-  } else {
-    console.log(
-      `[parser] Row ${i - headerRowIndex} skipped — insufficient data`,
-    );
-  }
-}
 
   console.log(`[parser] Done — ${dataRows.length} valid rows`);
 

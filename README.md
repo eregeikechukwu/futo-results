@@ -147,3 +147,5 @@ Contributions are welcome. Open an issue first to discuss significant changes, t
 **Nelson Erege** — Undergraduate, Department of Mechatronics Engineering, FUTO
 
 <!-- portfolio -->
+
+[Visit my portfolio](https://nelson-erege-portfolio.vercel.app)

@@ -8,6 +8,8 @@ import {
   ExcelRawType,
   NormalizedStudentUploadRow,
 } from "@/app/types/resultsUpload";
+import { errorThrowHandler } from "@/helpers/errorHandler";
+import { AdvisorStudent, Progress } from "@/app/types/advisor";
 
 // ============================================================================
 // Types
@@ -119,6 +121,14 @@ export async function excelToJson(
       total: normalizeBuiltValue(record.Total),
       remark: normalizeStringValue(record.Remark),
       grade: normalizeStringValue(record.Grade),
+      confidence: normalizeBuiltValue(record.Confidence),
+      fieldConfidence: {
+        name: normalizeBuiltValue(record.name_confidence),
+        regNo: normalizeBuiltValue(record.regNo_confidence),
+        lab: normalizeBuiltValue(record.lab_confidence),
+        test: normalizeBuiltValue(record.test_confidence),
+        exam: normalizeBuiltValue(record.exam_confidence),
+      },
     }));
 
     const normalizedStudentsData = normalizeStudentUploadRows(processedData);
@@ -342,7 +352,6 @@ export function normalizeStudentUploadRows(
       email,
     };
   });
-
 }
 // VERY IMPORTANT MESSAGE:
 // DO NOT DELETE THIS COMMENT
@@ -412,7 +421,7 @@ export function useExcelParser(): UseExcelParserReturn {
           setData(result.data);
           setMetadata(result.metadata);
         } else {
-          setError(result.error || "Failed to parse file");
+          errorThrowHandler(result.error || "Failed to parse file");
         }
 
         return result;

@@ -1,20 +1,24 @@
 import { SelectedOffering } from "@/app/types/advisor";
-import { Error as ErrorComponent } from "./common";
-import { RefreshCcw } from "lucide-react";
+import { ClearTextFieldButton, Error as ErrorComponent } from "./common";
 import { RefetchButton } from "./buttons";
 import { LoadingMessage } from "./loaders/loaders";
+import { ParsedResult } from "@/app/types/resultsUpload";
 
 export function SelectCourse({
+  course,
   courseOfferings,
   isPending,
   isDisabled,
+  parsedJson,
   advisorOfferingsError,
   refetch,
   setCourse,
 }: {
+  course: SelectedOffering | null;
   courseOfferings: SelectedOffering[];
   isPending: boolean;
   isDisabled: boolean;
+  parsedJson: ParsedResult[];
   advisorOfferingsError: Error;
   setCourse: React.Dispatch<React.SetStateAction<SelectedOffering | null>>;
   refetch?: () => void;
@@ -35,14 +39,23 @@ export function SelectCourse({
 
   return (
     <div className="relative flex gap-4">
-      <input
-        className="modal-input"
-        list="courseList"
-        disabled={isDisabled}
-        placeholder="Select a course"
-        // value={course}
-        onChange={handleChange}
-      />
+      <div className="modal-field">
+        <input
+          className="modal-input"
+          list="courseList"
+          disabled={isDisabled || parsedJson?.length > 0}
+          placeholder="Select a course"
+          onChange={handleChange}
+        />
+
+        {/* CLear field button */}
+        <ClearTextFieldButton
+          disabled={isDisabled || parsedJson?.length > 0}
+          onClickClear={() => setCourse(null)}
+          value={course?.courses.course_code}
+        />
+      </div>
+
       {isPending ? (
         <LoadingMessage />
       ) : !advisorOfferingsError ? (

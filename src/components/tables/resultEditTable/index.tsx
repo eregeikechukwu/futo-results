@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { InfoCard } from "../../utilities";
-import { lowConfidenceLevel } from "@/utils/systemUtils";
 import { useModalTemplate } from "../../modals/overlay";
 import { AddResultForm } from "../../forms/addResult";
 import {
@@ -20,18 +19,25 @@ import { useAuth } from "@/contexts/AuthContext";
 import { CoverLoader } from "../../secondary/loaders/coverLoader";
 import ConfirmationModal from "../../secondary/confirmationModal";
 import { handleDeleteRow, useHandleSubmit } from "./handlers";
-import { confidenceSelectOptions, tableHeaders } from "./utils";
+import {
+  buildStudentNameMap,
+  confidenceSelectOptions,
+  normalizeRegNo,
+  tableHeaders,
+} from "./utils";
 import { ActionButtons } from "./components/ActionButtons";
 import { QuickStatsPanel } from "./components/QuickStatsPanel";
 import { CourseDetailsInput } from "./components/CourseDetailsInput";
 import { Heading } from "./components/Heading";
 import { TableRow } from "./components/TableRow";
+import { AdvisorStudent } from "@/app/types/advisor";
 
 export function ResultEditTable({
   courseCode,
   courseOfferingId,
   setParsedJson,
   parsedJson,
+  studentsData,
   closeEditting,
   mode,
 }: {
@@ -39,6 +45,7 @@ export function ResultEditTable({
   courseOfferingId: string;
   setParsedJson: React.Dispatch<React.SetStateAction<ParsedResult[]>>;
   parsedJson: ParsedResult[];
+  studentsData: AdvisorStudent[] | null;
   closeEditting: () => void;
   mode: string;
 }) {
@@ -47,6 +54,14 @@ export function ResultEditTable({
     {},
   );
   const [searchQuery, setSearchQuery] = useState("");
+
+  const [lowConfidenceLevel, setLowConfidenceLevel] = useState(0.85); // Default threshold
+
+  // STudents data map
+  const nameMap = useMemo(() => {
+    if (!studentsData) return new Map<string, string>();
+    return buildStudentNameMap(studentsData);
+  }, [studentsData]);
 
   //Confidence level selection state
   const [confidenceLevel, setConfidenceLevel] =
@@ -77,11 +92,21 @@ export function ResultEditTable({
   // create a Set State for table rows that are of LowCOnfidence and have not beem edited yet
   const [lowConfidenceRows, setLowConfidenceRows] = useState<Set<string>>(
     new Set(
+      parsedJson
+        .filter((row) => (row.confidence ?? 0) < lowConfidenceLevel)
+        .map((row) => row.id),
+    ),
+  );
+
+  useEffect(() => {
+    // Update lowConfidenceRows whenever parsedJson or lowConfidenceLevel changes
+    const updatedLowConfidenceRows = new Set(
       parsedJson.map((row) =>
         (row.confidence ?? 0) < lowConfidenceLevel ? row.id : "",
       ),
-    ),
-  );
+    );
+    setLowConfidenceRows(updatedLowConfidenceRows);
+  }, [lowConfidenceLevel]);
 
   //Type course modal handler
   const { ModalTemplate, toggleModal } = useModalTemplate();
@@ -149,6 +174,16 @@ export function ResultEditTable({
       return matchesSearch && matchesConfidence;
     });
 
+  const filteredDataWithNames = filteredData.map(
+    ({ course, originalIndex }) => ({
+      course: {
+        ...course,
+        name: nameMap.get(normalizeRegNo(course.regNo)) ?? null,
+      },
+      originalIndex,
+    }),
+  );
+
   const toggleColumnVisibility = useCallback((column: string) => {
     setVisibleColumns((prev) => ({
       ...prev,
@@ -170,6 +205,34 @@ export function ResultEditTable({
     [lowConfidenceRows],
   );
 
+  // Taking care of matcching name to parsedJson
+  const matchParsedJsonNames = useCallback(() => {
+    console.log("Yesss I was caled");
+    const parsedJsonWithMatchedNames = parsedJson.map((row) => {
+      const matchingName = nameMap.get(normalizeRegNo(row.regNo));
+      return {
+        ...row,
+        name: matchingName ?? null,
+      };
+    });
+    setParsedJson(parsedJsonWithMatchedNames);
+  }, []);
+
+  useEffect(() => {
+    matchParsedJsonNames();
+  }, []);
+
+  console.log(nameMap.keys(), "Parsed JSON");
+
+  const addNameToParsedJson = useCallback(
+    (fieldName: string) => {
+      if (fieldName === "regNo" || fieldName === "regNumber") {
+        matchParsedJsonNames;
+      }
+    },
+    [parsedJson],
+  );
+
   const errorCount = Object.keys(errors).length;
   const hasErrors = errorCount > 0;
 
@@ -188,7 +251,9 @@ export function ResultEditTable({
         heading={`${mode[0].toUpperCase() + mode.slice(1)} Extraction Complete`}
         variant="medium"
       >
-       {" Please review the extracted data below. You can edit any incorrect entries by clicking on them. After reviewing and saving the results, you can go to the Results Management page and publish the results for students to view. \nThe rows highlighted in orange indicate low confidence in the extracted data. Please pay special attention to these rows and make any necessary corrections before saving."}
+        {
+          " Please review the extracted data below. You can edit any incorrect entries by clicking on them. After reviewing and saving the results, you can go to the Results Management page and publish the results for students to view. \nThe rows highlighted in orange indicate low confidence in the extracted data. Please pay special attention to these rows and make any necessary corrections before saving."
+        }
       </InfoCard>
 
       {/* Course details input */}
@@ -197,6 +262,8 @@ export function ResultEditTable({
         setSearchQuery={setSearchQuery}
         setConfidenceLevel={setConfidenceLevel}
         confidenceLevel={confidenceLevel}
+        lowConfidenceLevel={lowConfidenceLevel}
+        setLowConfidenceLevel={setLowConfidenceLevel}
         confidenceSelectOptions={confidenceSelectOptions}
         filteredCount={filteredData.length}
       />
@@ -274,30 +341,39 @@ export function ResultEditTable({
           </thead>
 
           <tbody>
-            {filteredData.map(({ course, originalIndex }, index) => (
-              <TableRow
-                key={originalIndex}
-                course={course}
-                index={originalIndex}
-                displayIndex={index + 1}
-                errors={errors}
-                lowConfidenceRows={lowConfidenceRows}
-                updateLowConfidenceRows={updateLowConfidenceRows}
-                handleChange={(rowIndex, field, value) =>
-                  handleResultTableChange(
-                    rowIndex,
-                    field,
-                    value,
-                    setErrors,
-                    setParsedJson,
-                  )
-                }
-                onDelete={() =>
-                  handleDeleteRow(originalIndex, setParsedJson, setErrors)
-                }
-                visibleColumns={visibleColumns}
-              />
-            ))}
+            {filteredDataWithNames.map(({ course, originalIndex }, index) => {
+              //  Send row without fieldConfidence object in the data
+              const { fieldConfidence, ...courseWithoutFieldConfidence } =
+                course;
+              return (
+                <TableRow
+                  key={originalIndex}
+                  course={courseWithoutFieldConfidence}
+                  fieldConfidence={fieldConfidence}
+                  index={originalIndex}
+                  displayIndex={index + 1}
+                  errors={errors}
+                  lowConfidenceLevel={lowConfidenceLevel}
+                  lowConfidenceRows={lowConfidenceRows}
+                  updateLowConfidenceRows={updateLowConfidenceRows}
+                  matchParsedJsonNames={matchParsedJsonNames}
+                  handleChange={(rowIndex, field, value) =>
+                    handleResultTableChange(
+                      rowIndex,
+                      field,
+                      value,
+                      nameMap,
+                      setErrors,
+                      setParsedJson,
+                    )
+                  }
+                  onDelete={() =>
+                    handleDeleteRow(originalIndex, setParsedJson, setErrors)
+                  }
+                  visibleColumns={visibleColumns}
+                />
+              );
+            })}
           </tbody>
         </table>
       </div>

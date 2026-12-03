@@ -12,7 +12,7 @@ import {
   normalizeDocCode,
   isDocCodeValid,
 } from "@/lib/utils/documentCodes";
-import homeStyles from "@/app/home.module.scss";
+import homeStyles from "@/app/styles/sass/custom/home.module.scss";
 import styles from "./verify.module.scss";
 
 interface VerifyTranscriptProps {

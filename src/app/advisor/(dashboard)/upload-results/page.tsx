@@ -1,7 +1,7 @@
 "use client";
 
 import { useWarnBeforeUnload } from "@/app/hooks/useWarnBeforeUnload";
-import { SelectedOffering } from "@/app/types/advisor";
+import { AdvisorStudent, SelectedOffering } from "@/app/types/advisor";
 import { ParsedResult } from "@/app/types/resultsUpload";
 import { useAdvisorUploadFileSelect } from "@/components/pages/AdvisorUploadFileSelect";
 import { DashboardContainer } from "@/components/secondary/common";
@@ -17,10 +17,14 @@ import { ResultEditTable } from "@/components/tables/resultEditTable";
 
 export default function UploadResult() {
   const [parsedJson, setParsedJson] = useState<ParsedResult[]>([]);
+  const [studentsData, setStudentsData] = useState<AdvisorStudent[] | null>(
+    null,
+  );
   const [course, setCourse] = useState<SelectedOffering | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const { FileSelectComponent, mode } = useAdvisorUploadFileSelect(
     setParsedJson,
+    setStudentsData,
     course?.id || "",
   );
   const { advisorData } = useAuth();
@@ -57,6 +61,8 @@ export default function UploadResult() {
         onClick={() => handleDownloadTemplate()}
         extraComponent={
           <SelectCourse
+            course={course}
+            parsedJson={parsedJson}
             setCourse={setCourse}
             courseOfferings={courseOfferings as SelectedOffering[]}
             isPending={isPending}
@@ -91,6 +97,7 @@ export default function UploadResult() {
           courseOfferingId={course?.id}
           courseCode={course.courses.course_code}
           mode={mode}
+          studentsData={studentsData}
           parsedJson={parsedJson}
           closeEditting={closeEditting}
           setParsedJson={setParsedJson}

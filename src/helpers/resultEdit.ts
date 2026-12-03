@@ -1,4 +1,5 @@
 import { ParsedResult } from "@/app/types/resultsUpload";
+import { normalizeRegNo } from "@/components/tables/resultEditTable/utils";
 import { computeGrade } from "@/utils/systemUtils";
 import toast from "react-hot-toast";
 import * as XLSX from "xlsx";
@@ -52,6 +53,7 @@ export const handleResultTableChange = (
   index: number,
   field: string,
   value: string,
+  nameMap: Map<string, string>,
   setErrors: React.Dispatch<
     React.SetStateAction<Record<number, Record<string, string>>>
   >,
@@ -59,7 +61,23 @@ export const handleResultTableChange = (
 ) => {
   setParsedJson((prev) => {
     const updatedResults = [...prev];
-    updatedResults[index] = { ...updatedResults[index], [field]: value };
+
+    updatedResults[index] = {
+      ...updatedResults[index],
+      [field]: value,
+    };
+
+    return updatedResults;
+  });
+
+  setParsedJson((prev) => {
+    const updatedResults = [...prev];
+
+    updatedResults[index] = {
+      ...updatedResults[index],
+      name: nameMap.get(normalizeRegNo(updatedResults[index].regNo)) || null,
+    };
+
     return updatedResults;
   });
 
@@ -111,7 +129,14 @@ export const handleImportFromExcel = (
           total: String(row["Total"] ?? 0),
           grade: asString(row["Grade"]),
           remark: asString(row["Remark"]),
-          confidence: 100,
+          confidence: 1,
+          fieldConfidence: {
+            name: 1,
+            regNo: 1,
+            test: 1,
+            lab: 1,
+            exam: 1,
+          },
         }));
 
         setParsedJson(importedData);
@@ -157,6 +182,7 @@ export const handleExportToExcel = (
 export const handleDownloadTemplate = () => {
   const templateData = [
     {
+      Confidence: 1,
       Name: "John Doe",
       RegNo: "20231245883",
       Test: 15,

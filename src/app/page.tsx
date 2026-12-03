@@ -4,7 +4,7 @@ import { Logo, LogoWithName } from "@/components/secondary/logo";
 import Link from "next/link";
 import { useState } from "react";
 import { TextAdd } from "@/components/textAdd";
-import styles from "./home.module.scss";
+import styles from "@/app/styles/sass/custom/home.module.scss";
 import { useDesktopOnly } from "./hooks/useDesktopOnly";
 import { TRANSCRIPT_ROUTES } from "@/lib/constants/transcripts";
 
@@ -65,7 +65,10 @@ export default function Home() {
             </Link>
           </div>
           {isSmallScreen && (
-            <Link href={TRANSCRIPT_ROUTES.verify} className={styles.mobileVerify}>
+            <Link
+              href={TRANSCRIPT_ROUTES.verify}
+              className={styles.mobileVerify}
+            >
               Verify
             </Link>
           )}

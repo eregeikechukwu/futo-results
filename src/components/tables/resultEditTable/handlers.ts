@@ -61,6 +61,8 @@ export const useHandleSubmit = (
   } = useUploadExcelResults();
 
   //  submission logic here
+
+  // Formatted result should remove the duplictae row of a duplicate regno.
   const formattedResults: UploadResult[] = parsedJson.map((entry) => ({
     reg_number: `${entry.regNo}`,
     test_score: Number(entry.test),
@@ -68,11 +70,15 @@ export const useHandleSubmit = (
     lab_score: Number(entry.lab),
   }));
 
+  const formattedUniqueResults: UploadResult[] = formattedResults.filter((entry, index, self) => {
+    return index === self.findIndex((e) => e.reg_number === entry.reg_number);
+  });
+
   const uploadResult = () =>
     uploadResultMutate(
       {
         courseOfferingId: courseOfferingId,
-        parsedRows: formattedResults,
+        parsedRows: formattedUniqueResults,
         advisorProfileId: advisorProfile?.id || "",
       },
       {

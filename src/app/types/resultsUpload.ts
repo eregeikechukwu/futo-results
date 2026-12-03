@@ -102,7 +102,11 @@ export type ParsedResult = {
   grade: string | null;
   remark: string | null;
   confidence: number | null;
+  fieldConfidence: { [key: string]: number | null };
 };
+
+// create course tpe withoout the field confidence properties
+export type Course = Omit<ParsedResult, "fieldConfidence">;
 
 export interface UploadResult {
   reg_number: string;

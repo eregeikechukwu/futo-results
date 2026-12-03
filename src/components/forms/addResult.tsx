@@ -54,7 +54,14 @@ export function AddResultForm({
       total: String(data.total ?? total),
       grade: data.grade ?? methods.getValues("grade") ?? null,
       remark: data.remark ?? methods.getValues("remark") ?? null,
-      confidence: 100,
+      confidence: 1,
+      fieldConfidence: {
+        name: 1,
+        regNo: 1,
+        test: 1,
+        lab: 1,
+        exam: 1,
+      },
     };
 
     setParsedJson((prev) => [parsed, ...(prev ?? [])]);

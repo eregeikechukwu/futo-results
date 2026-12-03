@@ -7,15 +7,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { InfoCard } from "../utilities";
 import { Modal } from "../modals/overlay";
 import { ProgressBar } from "../secondary/ocrProgress";
-import { Progress } from "@/app/types/advisor";
+import { AdvisorStudent, Progress } from "@/app/types/advisor";
 import { useExcelParser } from "../../lib/excelToJson";
 import { ParsedResult } from "@/app/types/resultsUpload";
 import toast from "react-hot-toast";
 import { useOcrUpload } from "@/lib/hooks/useOcrUpload";
 import { useAuth } from "@/contexts/AuthContext";
+import { errorToastHandler } from "@/helpers/errorHandler";
 
 export function useAdvisorUploadFileSelect(
   setParsedJson: React.Dispatch<React.SetStateAction<ParsedResult[]>>,
+  setStudentsData: React.Dispatch<
+    React.SetStateAction<AdvisorStudent[] | null>
+  >,
   course: string,
 ) {
   const [mode, setMode] = useState<"excel" | "ocr">("excel");
@@ -54,6 +58,23 @@ export function useAdvisorUploadFileSelect(
     setErrorMessage(null);
   };
 
+  const resetModalProgress = () => {
+    setProgress({
+      percent: 0,
+      phase: "idle",
+      message: "Ready to upload",
+    });
+  };
+
+  const closeUploadPhase = (data: ParsedResult[]) => {
+    setTimeout(() => {
+      //dont brreak this order
+      setModalState(false);
+      resetModalProgress();
+      setParsedJson(data || []);
+    }, 800);
+  };
+
   const onFileSelected = async (file: File) => {
     toggleLoader();
     fileRef.current = file;
@@ -85,12 +106,8 @@ export function useAdvisorUploadFileSelect(
           message: "Excel parsing completed",
         });
 
-        setTimeout(() => {
-          //Make sure not to change ths order
-          setModalState(false);
-          console.log(results, "New loadss rf");
-          setParsedJson((results.data as unknown as ParsedResult[]) || []);
-        }, 1000);
+        
+        closeUploadPhase((results.data as unknown as ParsedResult[]) || []);
       } else {
         // OCR action
         if (!file) {
@@ -98,39 +115,33 @@ export function useAdvisorUploadFileSelect(
           return;
         }
 
-        const rows = await uploadImage(file);
-
-        if (ocrError) {
-          toast.error("OCR processing failed: " + ocrError);
-          throw new Error(ocrError.toString());
+        const uploadResult = await uploadImage(file);
+        if (!uploadResult) {
+          throw new Error("OCR processing returned no result.");
         }
-        if (rows.length === 0) {
+        const { data: resultsRows, studentsData } = uploadResult;
+
+        console.log(studentsData, "The raw data");
+
+        if (resultsRows.length === 0) {
           toast.error("No data extracted from the scanned document.");
           setModalState(false);
           return;
         }
+          setStudentsData(studentsData);
 
-        // console.log(rows, "---confidence score should be incluided")
-        setTimeout(() => {
-          //Make sure not to change ths order
-          setModalState(false);
-          setParsedJson(
-            (rows.map((row) => ({
-              ...row,
-              id: crypto.randomUUID(),
-            })) as ParsedResult[]) || [],
-          );
-        }, 800);
+        closeUploadPhase(
+          (resultsRows.map((row) => ({
+            ...row,
+            id: crypto.randomUUID(),
+          })) as ParsedResult[]) || [],
+        );
       }
     } catch (error) {
-      toast.error(
-        "Upload failed: " +
-          (error instanceof Error ? error.message : String(error)),
-      );
+      errorToastHandler(error, "File upload failed. Please try again.");
       setErrorMessage(error);
       fileRef.current = null;
     } finally {
-      // toggleLoader();
       fileRef.current = null;
     }
   };
@@ -220,8 +231,17 @@ export function useAdvisorUploadFileSelect(
                 dragging && activeMode?.colors.borderActive
               } ${
                 error ? "border-red-500" : ""
-              } mt-28 p-48 border-dashed border-2 border-[#d1d5db] rounded-small center-child cursor-pointer transition-colors`}
+              } relative mt-28 p-48 border-dashed border-2 border-[#d1d5db] rounded-small center-child cursor-pointer transition-colors`}
             >
+              {/* Actual upload drag pad */}
+              <div
+                className="absolute top-0 left-0 w-full h-full z-10"
+                onClick={() => document.getElementById("fileInput")?.click()}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              />
+
               <input
                 type="file"
                 className="hidden"
@@ -229,13 +249,7 @@ export function useAdvisorUploadFileSelect(
                 accept={activeMode?.acceptedFormats}
                 onChange={handleFileInput}
               />
-              <div
-                className="flex flex-col items-center"
-                onClick={() => document.getElementById("fileInput")?.click()}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              >
+              <div className="flex flex-col items-center w-full h-full center-child">
                 <div
                   className={`rounded-medium center-child mb-16  p-16 h-64 w-64 ${
                     activeMode?.colors.bg

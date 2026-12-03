@@ -9,13 +9,14 @@ import {
   SelectFieldProps,
   SelectOptions,
 } from "@/app/types/advisor";
-import { Error, ModalForm } from "../secondary/common";
+import { ClearTextFieldButton, Error, ModalForm } from "../secondary/common";
 import {
   formatSessionInput,
   semesterOptions,
   unitsOptions,
 } from "@/utils/systemUtils";
 import { AddedResult } from "@/app/types/resultsUpload";
+import { X } from "lucide-react";
 
 export function TextFieldResult({
   name,
@@ -85,21 +86,30 @@ export function TextField({
     <div className="modal-field">
       {label && <Label htmlFor={id ?? String(name)}>{label}</Label>}
 
-      <input
-        id={id ?? String(name)}
-        {...register(name as keyof CourseData, { required })}
-        type={type}
-        value={value}
-        onChange={(e) => {
-          let val: string | number = e.target.value;
-          if (onChange) val = onChange(val) ?? val;
-          setValue(name as keyof CourseData, String(val));
-        }}
-        placeholder={placeholder}
-        aria-invalid={!!error}
-        readOnly={readOnly}
-        className={readOnly ? "readonly-input" : ""}
-      />
+      <div>
+        <input
+          id={id ?? String(name)}
+          {...register(name as keyof CourseData, { required })}
+          type={type}
+          value={value}
+          onChange={(e) => {
+            let val: string | number = e.target.value;
+            if (onChange) val = onChange(val) ?? val;
+            setValue(name as keyof CourseData, String(val));
+          }}
+          placeholder={placeholder}
+          aria-invalid={!!error}
+          readOnly={readOnly}
+          className={readOnly ? "readonly-input" : ""}
+        />
+
+        {/* CLear field button */}
+        <ClearTextFieldButton
+          value={value}
+          onClickClear={() => setValue(name as keyof CourseData, "")}
+          shouldShow={!readOnly && value !== ""}
+        />
+      </div>
       {!!error && <Error>{error}</Error>}
     </div>
   );
@@ -160,7 +170,6 @@ export function SelectField2({
       {label && <Label htmlFor={id ?? String(name)}>{label}</Label>}
       <select
         id={id ?? String(name)}
-    
         {...register(name as keyof CourseData, {
           setValueAs: numeric ? (v) => Number(v) : undefined,
           required,

@@ -31,6 +31,7 @@ export function useFetchStudentsStats(
   admissionYear: number,
   departmentId: string,
   advisorId: string,
+  shouldRefetch: boolean = true,
 ) {
   return useQuery({
     queryKey: advisorDashboardKeys.students(),
@@ -38,7 +39,7 @@ export function useFetchStudentsStats(
     staleTime: staleTimeUni,
     gcTime: gcTimeUni,
     refetchOnWindowFocus: true,
-    enabled: !!advisorId,
+    enabled: !!advisorId && shouldRefetch, // Only fetch if advisorId is available and shouldRefetch is true
     retry: 2,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // exponential backoff, increase the delay between retries by 1000 up till attempIndex
   });

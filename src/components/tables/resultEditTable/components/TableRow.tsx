@@ -1,6 +1,11 @@
-import { ParsedResult } from "@/app/types/resultsUpload";
-import { computeGrade, editCourseFields, gradeToneMap, lowConfidenceLevel } from "@/utils/systemUtils";
+import { Course, ParsedResult } from "@/app/types/resultsUpload";
+import {
+  computeGrade,
+  editCourseFields,
+  gradeToneMap,
+} from "@/utils/systemUtils";
 import { useEffect, useState } from "react";
+import { normalizeRegNo } from "../utils";
 
 export function TableRow({
   course,
@@ -8,19 +13,25 @@ export function TableRow({
   displayIndex,
   errors,
   handleChange,
+  fieldConfidence,
+  lowConfidenceLevel,
   onDelete,
   visibleColumns,
   lowConfidenceRows,
+  matchParsedJsonNames,
   updateLowConfidenceRows,
 }: {
-  course: ParsedResult;
+  course: Course;
   index: number;
   displayIndex: number;
   errors: Record<number, Record<string, string>>;
   handleChange: (index: number, field: string, value: string) => void;
+  lowConfidenceLevel: number;
   onDelete: () => void;
+  fieldConfidence: { [key: string]: number | null };
   visibleColumns: Record<string, boolean>;
   lowConfidenceRows: Set<string>;
+  matchParsedJsonNames: (string) => void;
   updateLowConfidenceRows: (rowId: string, isLowConfidence: boolean) => void;
 }) {
   const [tempValue, setTempValue] = useState(course);
@@ -29,7 +40,7 @@ export function TableRow({
   const isConfidenceLow = courseConfidence < lowConfidenceLevel;
 
   useEffect(() => setTempValue(course), [course]);
-  function calculateTotal(course: ParsedResult): number {
+  function calculateTotal(course: Course): number {
     const test = parseInt(course.test || "0");
     const lab = parseInt(course.lab || "0");
     const exam = parseInt(course.exam || "0");
@@ -39,6 +50,8 @@ export function TableRow({
       (isNaN(exam) ? 0 : exam)
     );
   }
+
+  const confidenceRegardedColumns = ["regNo", "test", "lab", "exam"];
 
   const fieldStyles = (fieldName: string) => {
     const total = calculateTotal(tempValue);
@@ -75,13 +88,40 @@ export function TableRow({
     return undefined;
   };
 
+  const lowestConfidenceColumn = Object.keys(fieldConfidence).find((key) => {
+    const value = fieldConfidence[key];
+
+    return (
+      value ===
+      Math.min(
+        ...confidenceRegardedColumns.map(
+          (col) => fieldConfidence[col] ?? Infinity,
+        ),
+      )
+    );
+  });
+
+  const onInputChange = (value, field) => {
+    handleChange(index, field.name, value);
+    setTempValue({ ...tempValue, [field.name]: value });
+    updateLowConfidenceRows(course.id, isConfidenceLow);
+
+    // ---Exceptional conditions ----//
+    // update matched names based on the new regNo
+    if (field.name === "regNo") {
+      if (course.name !== null && course.name !== undefined) {
+        handleChange(index, "name", course.name);
+      }
+    }
+  };
+
   return (
     <tr
       className={`${
         errors[index] && Object.keys(errors[index]).length > 0
           ? "bg-red-300!"
           : ""
-      } ${lowConfidenceRows.has(course.id) ? "bg-orange-100!" : ""}`}
+      } ${lowConfidenceRows.has(course.id) && confidenceRegardedColumns.includes(lowestConfidenceColumn || "") ? "bg-orange-100!" : ""}`}
       data-confidence={isConfidenceLow}
     >
       <td className="text-center w-30">{displayIndex}</td>
@@ -98,9 +138,7 @@ export function TableRow({
                   : "PASS"
                 : field.name === "confidence"
                   ? Math.round((course.confidence ?? 0) * 100)
-                  : (course as ParsedResult)[
-                      field.name as keyof ParsedResult
-                    ] || "";
+                  : (course as Course)[field.name as keyof ParsedResult] || "";
 
         // Map lowercase field names to capitalized column headers
         const headerName =
@@ -109,8 +147,22 @@ export function TableRow({
         // Skip rendering if column is hidden
         if (!visibleColumns[headerName]) return null;
 
+        const lowestConfidenceValue = Math.min(
+          ...(Object.values(fieldConfidence).filter((v) => v !== null) ??
+            Infinity),
+        );
+
+        const isCellFlaggedLowConfidence =
+          lowConfidenceRows.has(course.id) &&
+          fieldConfidence[field.name] !== null &&
+          confidenceRegardedColumns.includes(field.name) &&
+          Number(fieldConfidence[field.name]) === lowestConfidenceValue;
+
         return (
-          <td key={field.name} className={`${field.className}`}>
+          <td
+            key={field.name}
+            className={`${field.className} ${isCellFlaggedLowConfidence ? "bg-orange-200" : ""}`}
+          >
             <div className="flex flex-col">
               <input
                 value={value}
@@ -119,6 +171,7 @@ export function TableRow({
                   handleChange(index, field.name, e.target.value);
                   setTempValue({ ...tempValue, [field.name]: e.target.value });
                   updateLowConfidenceRows(course.id, isConfidenceLow);
+                  // matchParsedJsonNames(field.name);
                 }}
                 readOnly={field.readonly}
                 key={`${field.name}-${field_index}`}

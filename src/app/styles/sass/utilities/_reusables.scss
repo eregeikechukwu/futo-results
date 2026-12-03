@@ -269,6 +269,11 @@
     padding: toRem(12) toRem(16);
   }
 
+  // input div
+  & div{
+    position: relative;
+  }
+
   & p.error {
     position: absolute;
     bottom: toRem(-20);
@@ -277,6 +282,17 @@
     color: var(--color-red);
     font-size: toRem(11);
   }
+}
+
+.modal-input-button {
+  position: absolute;
+  top: 50%;
+  right: toRem(16);
+  transform: translateY(-50%);
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-passive);
 }
 
 .modal-input {

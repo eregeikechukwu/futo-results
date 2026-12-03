@@ -5,6 +5,8 @@ import {
 } from "@/app/types/advisor";
 import { flexRender, Table } from "@tanstack/react-table";
 import styles from "./styles.module.scss";
+import { Copy } from "lucide-react";
+import { copyToClipboard } from "@/helpers/copyToClipboard";
 
 export function TableTemplate<
   T extends AdvisorStudent | AdvisorCourse | ResultEntry,
@@ -21,6 +23,10 @@ export function TableTemplate<
 }) {
   const pageCount = table.getPageCount();
   const currentPage = table.getState().pagination.pageIndex + 1;
+
+  const copyField = (text: string) => {
+    copyToClipboard(text);
+  };
 
   return (
     <div>
@@ -50,16 +56,37 @@ export function TableTemplate<
             <tbody className={styles.tbody}>
               {table.getRowModel().rows.map((row, rowIndex) => (
                 <tr key={row.id} className={`${styles.tr}`}>
-                  {row.getVisibleCells().map((cell, i) => (
-                    <td key={cell.id} className={styles.td}>
-                      {cell.column.id === "rowNumber"
-                        ? currentPage * BATCH_PAGE_SIZE + rowIndex + 1
-                        : flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                    </td>
-                  ))}
+                  {row.getVisibleCells().map((cell, i) => {
+                    console.log("cell", cell, cell.getContext().getValue());
+                    const isCopyableColumn =
+                      cell.column.id === "regNumber" ||
+                      cell.column.id === "studentInfo";
+
+                    return (
+                      <td
+                        key={cell.id}
+                        onClick={() => {
+                          if (isCopyableColumn) {
+                            copyField(String(cell.getContext().getValue()));
+                          }
+                        }}
+                        className={`${styles.td}
+                         ${isCopyableColumn ? styles.copyableColumn : ""}`}
+                      >
+                        {cell.column.id === "rowNumber"
+                          ? currentPage * BATCH_PAGE_SIZE + rowIndex + 1
+                          : flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                        {isCopyableColumn && (
+                          <span className={styles.copyIcon}>
+                            <Copy height={12} width={12} />
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>

@@ -1,5 +1,5 @@
-@use "./styles/sass/functions/toRem.scss" as *;
-@use "./styles/sass/abstracts/mixins.scss" as *;
+@use "../functions/toRem.scss" as *;
+@use "../abstracts/mixins.scss" as *;
 
 .headerNav {
   height: toRem(72);
