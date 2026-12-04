@@ -12,7 +12,8 @@ import type { DocumentProps } from "@react-pdf/renderer";
 import { pdf } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
 import { CourseResultsPdf } from "./CourseResultsPdf";
-import type { CourseData, DepartmentData, ResultEntry } from "./courseResultsTypes";
+import type { DepartmentData } from "./courseResultsTypes";
+import { CourseData, ResultEntry } from "@/app/types/advisor";
 
 /** Assemble the PDF document (not rendered yet). Also used by the test script. */
 export function buildCourseResultsDocument(

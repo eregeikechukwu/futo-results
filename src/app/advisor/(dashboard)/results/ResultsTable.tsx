@@ -217,7 +217,7 @@ export default function ResultsTable({
     const courseData = {
       courseTitle: selectedOffering?.courses.course_title,
       courseCode: selectedOffering?.courses.course_code,
-      unit: selectedOffering?.unit,
+      unit: selectedOffering?.unit.toString(),
       term: `${selectedOffering?.academic_terms.semester}, ${selectedOffering?.academic_terms.session}`,
     };
     const departmentData = {
