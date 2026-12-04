@@ -182,18 +182,17 @@ export default function ResultsTable({
 
   // Expor excel
   function exportExcel() {
-if (!selectedOffering) {
-  toast.error("No slected course offering");
-  return
-}
-
+    if (!selectedOffering) {
+      toast.error("No slected course offering");
+      return;
+    }
     const data: ParsedResult[] = results.map((result, i) => {
       return {
         id: crypto.randomUUID(),
         name: result.students.profiles.full_name,
         regNo: result.students.reg_number,
         test: result.test_score?.toString(),
-        lab: result.lab_score?.toString() ,
+        lab: result.lab_score?.toString(),
         exam: result.exam_score?.toString(),
         total: result.total_score?.toString(),
         grade: result.grade,
