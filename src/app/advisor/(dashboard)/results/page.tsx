@@ -94,7 +94,7 @@ export default function ResultsManagementPage() {
     (co) => co.id === selectedOfferingId,
   );
 
-  // console.log(results, "   results to be displayed");
+  // console.log(selectedOffering, "   results to be displayed");
 
   const isLoading =
     termsLoading || offeringsLoading || resultsLoading || batchLoading;

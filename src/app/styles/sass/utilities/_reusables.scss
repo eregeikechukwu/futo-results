@@ -194,13 +194,18 @@
   background-color: var(--color-primary);
   border-radius: toRem(12);
   font-weight: 500;
-  padding: toRem(12) toRem(24);
+  padding: toRem(12) toRem(22);
   text-align: center;
   color: var(--color-white);
   transition: all 0.4s;
 
   &:hover {
     background-color: var(--color-primary-hover);
+  }
+
+   &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 }
 
@@ -270,7 +275,7 @@
   }
 
   // input div
-  & div{
+  & div {
     position: relative;
   }
 

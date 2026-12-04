@@ -165,24 +165,23 @@
   color: var(--color-text-passive);
 }
 
+.batchActionsButtons {
+  display: flex;
+  gap: toRem(8);
+  align-items: center;
+}
+
+.downloadPdfBtn {
+  @extend .button-primary;
+  background-color: var(--color-brown);
+   &:hover,
+  &:active {
+    background-color: var(--color-text-brown);
+}
+}
+
 .publishAllBtn {
-  padding: toRem(10) toRem(18);
-  font-weight: 700;
-  border-radius: toRem(8);
-  background: var(--color-primary);
-  color: var(--color-white);
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  @extend .button-primary;
 }
 
 .batchSection {

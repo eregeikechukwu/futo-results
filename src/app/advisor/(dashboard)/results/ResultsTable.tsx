@@ -25,6 +25,10 @@ import { errorToastHandler } from "@/helpers/errorHandler";
 import { resultsEditTableColumns } from "@/components/tables/tableColumns/resultsEditTableColumns";
 import { TableTemplate } from "@/components/tables/table";
 import { useWarnBeforeUnload } from "@/app/hooks/useWarnBeforeUnload";
+import { downloadCourseResultsPdf } from "@/lib/courseResults/courseResultsActions";
+import { useAuth } from "@/contexts/AuthContext";
+import { ParsedResult } from "@/app/types/resultsUpload";
+import { handleExportToExcel } from "@/helpers/resultEdit";
 
 const BATCH_PAGE_SIZE = 20;
 
@@ -32,6 +36,7 @@ export default function ResultsTable({
   results,
   batches,
   offeringId,
+  selectedOffering,
 }: ResultsTableProps) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [gradeFilter, setGradeFilter] = useState("");
@@ -55,6 +60,9 @@ export default function ResultsTable({
   const [sorting, setSorting] = useState<SortingState>([
     { id: "regNumber", desc: false },
   ]);
+
+  // Advisor data from hook
+  const { advisorData } = useAuth();
 
   // Mutation hooks for result entry updates, deletes, and batch publishing
   const updateMutation = useUpdateResultEntry(offeringId);
@@ -172,6 +180,56 @@ export default function ResultsTable({
     }
   };
 
+  // Expor excel
+  function exportExcel() {
+if (!selectedOffering) {
+  toast.error("No slected course offering");
+  return
+}
+
+    const data: ParsedResult[] = results.map((result, i) => {
+      return {
+        id: crypto.randomUUID(),
+        name: result.students.profiles.full_name,
+        regNo: result.students.reg_number,
+        test: result.test_score?.toString(),
+        lab: result.lab_score?.toString() ,
+        exam: result.exam_score?.toString(),
+        total: result.total_score?.toString(),
+        grade: result.grade,
+        remark: result.remark,
+        confidence: 1,
+        fieldConfidence: {
+          lab: 1,
+        },
+      };
+    });
+
+    handleExportToExcel(data, selectedOffering?.courses.course_code);
+  }
+
+  // DOwnload OGR fucntion
+  function downloadOGR() {
+    if (!advisorData || !selectedOffering) {
+      toast.error("No slected course offering or department info");
+      return;
+    }
+    const entries = results;
+    const courseData = {
+      courseTitle: selectedOffering?.courses.course_title,
+      courseCode: selectedOffering?.courses.course_code,
+      unit: selectedOffering?.unit,
+      term: `${selectedOffering?.academic_terms.semester}, ${selectedOffering?.academic_terms.session}`,
+    };
+    const departmentData = {
+      name: advisorData?.advisor_assignments[0].departments.name,
+      code: advisorData?.advisor_assignments[0].departments.code,
+    };
+
+    // FUnction call
+    downloadCourseResultsPdf(entries, courseData, departmentData);
+  }
+
   // Create columns with all dependencies
   // Columns define how result entry fields render and support inline editing
   const columns = useMemo(
@@ -231,7 +289,7 @@ export default function ResultsTable({
     (batch) => batch.status === "draft",
   ).length;
 
-  console.log(batchGroups, "batchGroups");
+  // console.log(batchGroups, "batchGroups");
 
   const publishAllMutation = usePublishAllDraftBatches(offeringId);
 
@@ -300,15 +358,35 @@ export default function ResultsTable({
                 : "No draft batches available."}
             </p>
           </div>
-          <button
-            onClick={() => setShowPublishAllModal(true)}
-            disabled={draftBatchCount === 0 || publishAllMutation.isPending}
-            className={styles.publishAllBtn}
-          >
-            {publishAllMutation.isPending
-              ? "Publishing..."
-              : "Publish All Drafts"}
-          </button>
+
+          {/* Donwload button and publish baych button */}
+          <div className={styles.batchActionsButtons}>
+            <button
+              onClick={() => setShowPublishAllModal(true)}
+              disabled={draftBatchCount === 0 || publishAllMutation.isPending}
+              className={styles.publishAllBtn}
+            >
+              {publishAllMutation.isPending
+                ? "Publishing..."
+                : "Publish All Drafts"}
+            </button>
+
+            <button
+              disabled={publishAllMutation.isPending}
+              onClick={downloadOGR}
+              className={styles.downloadPdfBtn}
+            >
+              Print OGR
+            </button>
+
+            <button
+              disabled={publishAllMutation.isPending}
+              onClick={exportExcel}
+              className={styles.downloadPdfBtn}
+            >
+              Export Excel
+            </button>
+          </div>
         </div>
 
         <div className={styles.filtersContainer}>
