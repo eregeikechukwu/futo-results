@@ -19,8 +19,46 @@ const Mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Results portal",
-  description: "See your results anytime, anywhere.",
+  metadataBase: new URL("https://YOUR-DOMAIN.com"),
+  title: {
+    default: "Student Results Portal | View Academic Results Online",
+    template: "%s | Student Results Portal",
+  },
+  description:
+    "View your academic results online with a secure student login. Semester grades and course scores by session, managed by department advisors.",
+  applicationName: "Student Results Portal",
+  keywords: [
+    "student results portal",
+    "view academic results online",
+    "university results portal",
+    "semester results",
+    "student login results",
+  ],
+  authors: [{ name: "Nelson Erege" }],
+  creator: "Nelson Erege",
+  category: "education",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Student Results Portal | View Academic Results Online",
+    description:
+      "Secure student access to semester grades and course scores, with advisor-managed results.",
+    url: "/",
+    siteName: "Student Results Portal",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Student Results Portal",
+    description:
+      "Secure student access to semester grades and course scores, with advisor-managed results.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

@@ -93,7 +93,7 @@ export default function Home() {
               </em>
             </h1>
             <p className={styles.heroBody}>
-              A secure, transparent portal for students and advisors to access
+              A secure, transparent portal for FUTO students and advisors to access
               verified academic records — no queues, no paperwork.
             </p>
             <div className={styles.heroActions}>

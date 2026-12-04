@@ -45,6 +45,8 @@ export default function UploadResult() {
   //Warn user before leaving before editing is complete
   useWarnBeforeUnload(isEditing);
 
+  console.log(parsedJson, "parsedJson");
+
   const closeEditting = useCallback(() => {
     setIsEditing(false);
     setParsedJson([]);

@@ -1,4 +1,14 @@
 import { StudentsDashboardShell } from "@/components/shells/studentsDashboardShell";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Students Dashboard",
+  description: "Students Dashboard - for  viewing results and more.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function StudentsMainLayout({
   children,

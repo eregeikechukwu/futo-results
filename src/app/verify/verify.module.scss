@@ -22,6 +22,10 @@
     font-size: 42px;
     line-height: 1.1;
     letter-spacing: -1px;
+
+    span {
+      display: none;
+    }
   }
 
   > p:last-child {
@@ -127,7 +131,9 @@
   background: var(--color-red-background);
   color: var(--color-text-red);
 
-  p { margin: 6px 0 12px; }
+  p {
+    margin: 6px 0 12px;
+  }
 
   button {
     border: 1px solid #fecaca;

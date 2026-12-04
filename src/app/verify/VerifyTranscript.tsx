@@ -87,7 +87,7 @@ export default function VerifyTranscript({ code }: VerifyTranscriptProps) {
       <section className={styles.content}>
         <div className={styles.heading}>
           <p className={styles.eyebrow}>Document verification</p>
-          <h1>Verify a transcript</h1>
+          <h1>Verify a transcript <span>for FUTO Students</span></h1>
           <p>
             Enter the verification code printed on the transcript, or scan its
             QR code.
