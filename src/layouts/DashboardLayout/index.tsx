@@ -11,6 +11,7 @@ import { useModalTemplate } from "@/components/modals/overlay";
 import ConfirmModal from "@/components/secondary/confirmationModal";
 import { iconMap } from "@/utils/iconMap";
 import { errorToastHandler } from "@/helpers/errorHandler";
+import Link from "next/link";
 
 type dashboardLinksType = {
   name: string;
@@ -88,7 +89,7 @@ export function DashboardLayout({
             <div className={styles.navListContainer}>
               {links.map((link) => (
                 <li key={link.name}>
-                  <a
+                  <Link
                     href={link.name === "Logout" ? "#" : link.href}
                     onClick={() => setIsSidebarOpen(false)}
                     className={`${styles.link} ${
@@ -102,7 +103,7 @@ export function DashboardLayout({
                       size: 17,
                     } as RefAttributes<SVGSVGElement>)}
                     <span className="capitalize">{link.name}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </div>

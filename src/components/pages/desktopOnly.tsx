@@ -1,5 +1,8 @@
+"use client";
+
 import { Laptop2 } from "lucide-react";
 import styles from "../utilities.module.scss";
+import Link from "next/link";
 
 export function DesktopOnly() {
   return (
@@ -11,7 +14,9 @@ export function DesktopOnly() {
       <p className="text-gray-600">
         This dashboard is designed for desktop screens.
       </p>
-      <a href="/" className="underline text-blue-600">Go to home</a>
+      <Link href="/" className="underline text-blue-600">
+        Go to home
+      </Link>
     </div>
   );
 }
