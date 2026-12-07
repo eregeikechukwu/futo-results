@@ -30,17 +30,14 @@ export function DashboardLayout({
 }) {
   const url = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { isModalOpen, toggleModal } = useModalTemplate(false);
+  const { isModalOpen, toggleModal: toggleLogoutModal } =
+    useModalTemplate(false);
 
   // Get the logout function
   const { signOut } = useAuth();
 
   // SIgn out fucntion
-  const signOutFunction = (name) => {
-    if (name === "Logout") {
-      toggleModal();
-    }
-  };
+
   const callSignOut = async () => {
     try {
       await signOut();
@@ -90,7 +87,7 @@ export function DashboardLayout({
           <ul className={styles.navList}>
             <div className={styles.navListContainer}>
               {links.map((link) => (
-                <li key={link.name} onClick={() => signOutFunction(link.name)}>
+                <li key={link.name}>
                   <a
                     href={link.name === "Logout" ? "#" : link.href}
                     onClick={() => setIsSidebarOpen(false)}
@@ -114,7 +111,7 @@ export function DashboardLayout({
             <li
               key={"logout"}
               className={styles.navList_logout}
-              onClick={() => signOutFunction("logout")}
+              onClick={() => toggleLogoutModal()}
             >
               <a
                 href={"#"}
@@ -140,7 +137,7 @@ export function DashboardLayout({
         message="logout"
         open={isModalOpen}
         onConfirm={() => callSignOut()}
-        onCancel={toggleModal}
+        onCancel={toggleLogoutModal}
         title="Logout"
       />
     </div>

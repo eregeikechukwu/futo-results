@@ -26,7 +26,7 @@ const links = [
   },
   { name: "Profile", href: "/student/profile", icon: "User2" },
 
-  { name: "Logout", href: "/advisor/auth", icon: "Logout" },
+  // { name: "Logout", href: "/students/auth", icon: "Logout" },
 ];
 
 export function StudentsDashboardShell({

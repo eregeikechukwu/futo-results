@@ -11,6 +11,7 @@ export function DesktopOnly() {
       <p className="text-gray-600">
         This dashboard is designed for desktop screens.
       </p>
+      <a href="/" className="underline text-blue-600">Go to home</a>
     </div>
   );
 }
