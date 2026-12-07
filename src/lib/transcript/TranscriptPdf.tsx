@@ -14,7 +14,15 @@
  * To change colors, wording or the hardcoded school details: edit transcriptConfig.ts.
  * The data comes in through the `issued` prop; nothing in here talks to the database.
  */
-import { Document, Font, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer";
+import {
+  Document,
+  Font,
+  Page,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+} from "@react-pdf/renderer";
 import type { IssuedTranscript, TranscriptTerm } from "./transcriptTypes";
 import { APP_NAME, MAX_GRADE_POINT, THEME } from "./transcriptConfig";
 import {
@@ -71,16 +79,27 @@ function cellText(
  * ---------------------------------------------------------------------------------------- */
 
 /** One semester: heading, table with TOTAL row, and the GPA line. */
-function SemesterBlock({ term, admissionYear }: { term: TranscriptTerm; admissionYear: number }) {
+function SemesterBlock({
+  term,
+  admissionYear,
+}: {
+  term: TranscriptTerm;
+  admissionYear: number;
+}) {
   // Everything except the last column is merged into one wide cell for the TOTAL label
-  const totalLabelWidth = COLUMNS.slice(0, -1).reduce((sum, c) => sum + c.width, 0);
+  const totalLabelWidth = COLUMNS.slice(0, -1).reduce(
+    (sum, c) => sum + c.width,
+    0,
+  );
   const lastColumn = COLUMNS[COLUMNS.length - 1];
 
   return (
     // wrap={false}: keep the whole semester together; if it does not fit, it moves to the next page
     <View style={styles.semester} wrap={false}>
       <View style={styles.semesterHeadingRow}>
-        <Text style={styles.semesterHeading}>{semesterHeading(term, admissionYear)}</Text>
+        <Text style={styles.semesterHeading}>
+          {semesterHeading(term, admissionYear)}
+        </Text>
         <Text style={styles.semesterSession}>{term.session} session</Text>
       </View>
 
@@ -90,7 +109,11 @@ function SemesterBlock({ term, admissionYear }: { term: TranscriptTerm; admissio
           {COLUMNS.map((col) => (
             <Text
               key={col.key}
-              style={[styles.cell, styles.headerCell, { width: `${col.width}%`, textAlign: col.align }]}
+              style={[
+                styles.cell,
+                styles.headerCell,
+                { width: `${col.width}%`, textAlign: col.align },
+              ]}
             >
               {col.label}
             </Text>
@@ -105,7 +128,13 @@ function SemesterBlock({ term, admissionYear }: { term: TranscriptTerm; admissio
             wrap={false}
           >
             {COLUMNS.map((col) => (
-              <Text key={col.key} style={[styles.cell, { width: `${col.width}%`, textAlign: col.align }]}>
+              <Text
+                key={col.key}
+                style={[
+                  styles.cell,
+                  { width: `${col.width}%`, textAlign: col.align },
+                ]}
+              >
                 {cellText(col.key, course, index)}
               </Text>
             ))}
@@ -114,8 +143,25 @@ function SemesterBlock({ term, admissionYear }: { term: TranscriptTerm; admissio
 
         {/* TOTAL row */}
         <View style={[styles.row, styles.totalRow]}>
-          <Text style={[styles.cell, styles.totalLabel, { width: `${totalLabelWidth}%` }]}>TOTAL</Text>
-          <Text style={[styles.cell, { width: `${lastColumn.width}%`, textAlign: "center", fontFamily: "Times-Bold" }]}>
+          <Text
+            style={[
+              styles.cell,
+              styles.totalLabel,
+              { width: `${totalLabelWidth}%` },
+            ]}
+          >
+            TOTAL
+          </Text>
+          <Text
+            style={[
+              styles.cell,
+              {
+                width: `${lastColumn.width}%`,
+                textAlign: "center",
+                fontFamily: "Times-Bold",
+              },
+            ]}
+          >
             {term.units}
           </Text>
         </View>
@@ -139,8 +185,15 @@ export interface TranscriptPdfProps {
   logoSrc: string;
 }
 
-export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: TranscriptPdfProps) {
+export function TranscriptPdf({
+  issued,
+  qrDataUrl,
+  verifyUrl,
+  logoSrc,
+}: TranscriptPdfProps) {
   const { snapshot, code, issued_at } = issued;
+
+  console.log(snapshot, "snapshot");
   const student = snapshot.student;
   const lh = mergeLetterhead(snapshot.letterhead); // database values, with hardcoded fallback
   const terms = sortTerms(snapshot.terms);
@@ -149,7 +202,11 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
   const regText = `(REG. ${student.reg_number})`;
 
   return (
-    <Document title={`Transcript - ${student.reg_number}`} author={APP_NAME} subject="Certified copy of results">
+    <Document
+      title={`Transcript - ${student.reg_number}`}
+      author={APP_NAME}
+      subject="Certified copy of results"
+    >
       <Page size="A4" style={styles.page}>
         {/* ============================ 1. LETTERHEAD ============================ */}
         <View style={styles.letterheadTop}>
@@ -157,7 +214,9 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
           <View style={styles.letterheadTitles}>
             <Text style={styles.universityName}>{lh.university_name}</Text>
             <Text style={styles.schoolName}>{lh.school_name}</Text>
-            <Text style={styles.departmentName}>DEPARTMENT OF {student.department.toUpperCase()}</Text>
+            <Text style={styles.departmentName}>
+              DEPARTMENT OF {student.department.toUpperCase()}
+            </Text>
           </View>
         </View>
 
@@ -168,7 +227,9 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
               <Text style={styles.label}>VICE CHANCELLOR: </Text>
               <Text style={styles.strong}>{lh.vice_chancellor_name}</Text>
             </Text>
-            <Text style={styles.credentials}>{lh.vice_chancellor_credentials}</Text>
+            <Text style={styles.credentials}>
+              {lh.vice_chancellor_credentials}
+            </Text>
 
             <Text style={[styles.detailLine, { marginTop: 5 }]}>
               <Text style={styles.label}>HEAD OF DEPARTMENT: </Text>
@@ -193,7 +254,9 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
 
         {/* ============================ 2. REFERENCE ROW ============================ */}
         <View style={styles.refRow}>
-          <Text style={styles.refText}>Your Ref: ..............................</Text>
+          <Text style={styles.refText}>
+            Your Ref: ..............................
+          </Text>
           <Text style={styles.refText}>Our Ref: {code}</Text>
           <Text style={styles.refText}>Date: {formatLongDate(issued_at)}</Text>
         </View>
@@ -201,15 +264,21 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
 
         {/* ============================ 3. OPENING TEXT ============================ */}
         <Text style={styles.certifiedTitle}>
-          CERTIFIED COPY OF RESULTS FOR {range.toUpperCase()}, {student.name.toUpperCase()} {regText}.
+          CERTIFIED COPY OF RESULTS FOR {range.toUpperCase()},{" "}
+          {student.name.toUpperCase()} {regText}.
         </Text>
         <Text style={styles.intro}>
-          Please find below, certified copies of results for {range}, {toTitleCase(student.name)} {regText}.
+          Please find below, certified copies of results for {range},{" "}
+          {toTitleCase(student.name)} {regText}.
         </Text>
 
         {/* ============================ 4. SEMESTER TABLES ============================ */}
         {terms.map((term) => (
-          <SemesterBlock key={`${term.session}-${term.semester}`} term={term} admissionYear={student.admission_year} />
+          <SemesterBlock
+            key={`${term.session}-${term.semester}`}
+            term={term}
+            admissionYear={student.admission_year}
+          />
         ))}
 
         {/* ============================ 5 + 6. SUMMARY, SIGNATURE, QR ============================ */}
@@ -218,9 +287,13 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
           <View style={styles.closingTop}>
             <View style={styles.summaryBox}>
               {typeof snapshot.total_points === "number" && (
-                <Text style={styles.summaryLine}>Total points = {snapshot.total_points}</Text>
+                <Text style={styles.summaryLine}>
+                  Total points = {snapshot.total_points}
+                </Text>
               )}
-              <Text style={styles.summaryLine}>Total units = {snapshot.total_units}</Text>
+              <Text style={styles.summaryLine}>
+                Total units = {snapshot.total_units}
+              </Text>
               <Text style={styles.cgpa}>
                 Final CGPA ={" "}
                 {typeof snapshot.cgpa === "number"
@@ -232,7 +305,9 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
             <View style={styles.qrBlock}>
               <Image src={qrDataUrl} style={styles.qr} />
               <View style={styles.qrText}>
-                <Text style={styles.qrHeading}>Scan to verify this transcript</Text>
+                <Text style={styles.qrHeading}>
+                  Scan to verify this transcript
+                </Text>
                 <Text style={styles.qrCode}>{code}</Text>
                 <Text style={styles.qrUrl}>{verifyUrl}</Text>
               </View>
@@ -242,7 +317,9 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
           {/* Row 2: HOD signature. The empty space above the line is for the signature / stamp. */}
           <View style={styles.signatureBlock}>
             <View style={styles.signatureLine} />
-            <Text style={styles.signatureName}>{lh.hod_name.toUpperCase()}</Text>
+            <Text style={styles.signatureName}>
+              {lh.hod_name.toUpperCase()}
+            </Text>
             <Text style={styles.signatureTitle}>{lh.hod_title}</Text>
           </View>
         </View>
@@ -251,9 +328,14 @@ export function TranscriptPdf({ issued, qrDataUrl, verifyUrl, logoSrc }: Transcr
         <View style={styles.footer} fixed>
           <View style={styles.footerRow}>
             <Text>
-              {toTitleCase(student.name)} · REG. {student.reg_number} · Ref {code}
+              {toTitleCase(student.name)} · REG. {student.reg_number} · Ref{" "}
+              {code}
             </Text>
-            <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
+            <Text
+              render={({ pageNumber, totalPages }) =>
+                `Page ${pageNumber} of ${totalPages}`
+              }
+            />
           </View>
           <Text style={styles.copyright}>
             © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
@@ -283,36 +365,78 @@ const styles = StyleSheet.create({
   letterheadTop: { flexDirection: "row", alignItems: "center" },
   logo: { width: 66, height: 71, marginRight: 12 },
   letterheadTitles: { flex: 1, alignItems: "center" },
-  universityName: { fontFamily: "Helvetica-Bold", fontSize: 17, color: THEME.green, letterSpacing: 0.2 },
+  universityName: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 17,
+    color: THEME.green,
+    letterSpacing: 0.2,
+  },
   schoolName: { fontFamily: "Times-Bold", fontSize: 10.5, marginTop: 5 },
-  departmentName: { fontFamily: "Helvetica-Bold", fontSize: 10.5, color: THEME.green, marginTop: 5 },
+  departmentName: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 10.5,
+    color: THEME.green,
+    marginTop: 5,
+  },
 
   letterheadDetails: { flexDirection: "row", marginTop: 14 },
   detailsLeft: { flex: 1.45, paddingRight: 16 },
   detailsRight: { flex: 1 },
   detailLine: { fontSize: 8.5 },
-  credentials: { fontFamily: "Times-Bold", fontSize: 7.5, marginTop: 1.5, lineHeight: 1.3 },
+  credentials: {
+    fontFamily: "Times-Bold",
+    fontSize: 7.5,
+    marginTop: 1.5,
+    lineHeight: 1.3,
+  },
   contactLine: { fontSize: 8.5, marginTop: 2 },
   label: { fontFamily: "Helvetica-Bold", fontSize: 8, color: THEME.accent },
   strong: { fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  email: { fontFamily: "Helvetica-Bold", fontSize: 8.5, color: THEME.link, textDecoration: "underline" },
+  email: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 8.5,
+    color: THEME.link,
+    textDecoration: "underline",
+  },
 
-  refRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 14 },
+  refRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 14,
+  },
   refText: { fontSize: 9.5 },
-  rule: { borderBottomWidth: 1.5, borderBottomColor: THEME.green, marginTop: 6 },
+  rule: {
+    borderBottomWidth: 1.5,
+    borderBottomColor: THEME.green,
+    marginTop: 6,
+  },
 
   /* --- Opening text --- */
-  certifiedTitle: { fontFamily: "Times-Bold", fontSize: 10.5, lineHeight: 1.4, marginTop: 18 },
+  certifiedTitle: {
+    fontFamily: "Times-Bold",
+    fontSize: 10.5,
+    lineHeight: 1.4,
+    marginTop: 18,
+  },
   intro: { fontSize: 10, lineHeight: 1.45, marginTop: 8 },
 
   /* --- Semester blocks --- */
   semester: { marginTop: 14 },
-  semesterHeadingRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 4 },
+  semesterHeadingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    marginBottom: 4,
+  },
   semesterHeading: { fontFamily: "Times-Bold", fontSize: 11 },
   semesterSession: { fontSize: 8.5, color: THEME.muted },
 
   // Grid: the table has top + left borders, every cell has right + bottom borders
-  table: { borderTopWidth: 0.6, borderLeftWidth: 0.6, borderColor: THEME.border },
+  table: {
+    borderTopWidth: 0.6,
+    borderLeftWidth: 0.6,
+    borderColor: THEME.border,
+  },
   row: { flexDirection: "row" },
   headerRow: { backgroundColor: THEME.greenTint },
   zebraRow: { backgroundColor: THEME.zebra },
@@ -331,7 +455,11 @@ const styles = StyleSheet.create({
 
   /* --- Summary, signature, QR --- */
   closing: { marginTop: 18 },
-  closingTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
+  closingTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
   summaryBox: {
     borderWidth: 1,
     borderColor: THEME.green,
@@ -341,7 +469,12 @@ const styles = StyleSheet.create({
     minWidth: 200,
   },
   summaryLine: { fontFamily: "Times-Bold", fontSize: 10.5, marginBottom: 2 },
-  cgpa: { fontFamily: "Times-Bold", fontSize: 12.5, color: THEME.green, marginTop: 2 },
+  cgpa: {
+    fontFamily: "Times-Bold",
+    fontSize: 12.5,
+    color: THEME.green,
+    marginTop: 2,
+  },
 
   signatureBlock: { width: 190, paddingTop: 34, marginTop: 4 }, // paddingTop = empty space for the signature
   signatureLine: { borderTopWidth: 0.8, borderTopColor: THEME.text },
@@ -352,7 +485,12 @@ const styles = StyleSheet.create({
   qr: { width: 70, height: 70 },
   qrText: { marginLeft: 8, maxWidth: 200 },
   qrHeading: { fontFamily: "Helvetica-Bold", fontSize: 8.5 },
-  qrCode: { fontFamily: "Courier-Bold", fontSize: 11, marginTop: 3, color: THEME.green },
+  qrCode: {
+    fontFamily: "Courier-Bold",
+    fontSize: 11,
+    marginTop: 3,
+    color: THEME.green,
+  },
   qrUrl: { fontSize: 6.5, color: THEME.muted, marginTop: 3 },
 
   /* --- Footer --- */
@@ -366,5 +504,10 @@ const styles = StyleSheet.create({
     fontSize: 7.5,
     color: THEME.muted,
   },
-  copyright: { fontSize: 7.5, color: THEME.muted, textAlign: "center", marginTop: 3 },
+  copyright: {
+    fontSize: 7.5,
+    color: THEME.muted,
+    textAlign: "center",
+    marginTop: 3,
+  },
 });

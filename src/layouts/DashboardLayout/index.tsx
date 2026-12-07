@@ -88,23 +88,46 @@ export function DashboardLayout({
         </DashboardLogo>
         <nav className={styles.nav}>
           <ul className={styles.navList}>
-            {links.map((link) => (
-              <li key={link.name} onClick={() => signOutFunction(link.name)}>
-                <a
-                  href={link.name === "Logout" ? "#" : link.href}
-                  onClick={() => setIsSidebarOpen(false)}
-                  className={`${styles.link} ${
-                    url === link.href ? styles.linkActive : styles.linkInactive
-                  }`}
-                >
-                  {/* Dynamically render icon based on string name */}
-                  {React.createElement(iconMap[link.icon], {
-                    size: 17,
-                  } as RefAttributes<SVGSVGElement>)}
-                  <span className="capitalize">{link.name}</span>
-                </a>
-              </li>
-            ))}
+            <div className={styles.navListContainer}>
+              {links.map((link) => (
+                <li key={link.name} onClick={() => signOutFunction(link.name)}>
+                  <a
+                    href={link.name === "Logout" ? "#" : link.href}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className={`${styles.link} ${
+                      url === link.href
+                        ? styles.linkActive
+                        : styles.linkInactive
+                    }`}
+                  >
+                    {/* Dynamically render icon based on string name */}
+                    {React.createElement(iconMap[link.icon], {
+                      size: 17,
+                    } as RefAttributes<SVGSVGElement>)}
+                    <span className="capitalize">{link.name}</span>
+                  </a>
+                </li>
+              ))}
+            </div>
+
+            {/* logout is seperated from the rest */}
+            <li
+              key={"logout"}
+              className={styles.navList_logout}
+              onClick={() => signOutFunction("logout")}
+            >
+              <a
+                href={"#"}
+                onClick={() => setIsSidebarOpen(false)}
+                className={`${styles.link}`}
+              >
+                {/* Dynamically render icon based on string name */}
+                {React.createElement(iconMap["Logout"], {
+                  size: 17,
+                } as RefAttributes<SVGSVGElement>)}
+                <span className="capitalize">{"logout"}</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </aside>

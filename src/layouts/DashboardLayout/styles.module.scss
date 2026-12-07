@@ -38,11 +38,11 @@
 .navList {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 2rem;
   height: 100%;
   //   min-height: 100vh;
 
-  & li:last-child {
+  &_logout {
     position: relative;
     margin-top: auto;
 
@@ -65,6 +65,14 @@
       right: 0;
     }
   }
+}
+
+.navListContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: auto;
+  overflow-y: scroll;
 }
 
 .link {
